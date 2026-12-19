@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mystivora AI Agent</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#101522;color:white;font-family:Arial}
+h1{color:#69e3ff}
+.card{background:#1b2638;padding:20px;border-radius:16px;margin-top:20px}
+label{display:block;margin-top:15px}
+input,select,button{width:100%;padding:14px;margin-top:10px;border-radius:9px;border:0;font-size:16px}
+input,select{background:#29364a;color:white}
+button{background:#14c9dc;color:#07131b;font-weight:bold}
+#status{color:#65e6a0}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>🎬 Mystivora AI Agent</h1>
+<p>Your personal YouTube video assistant</p>
+
+<div class="card">
+<h2>Create a video</h2>
+
+<label>Video topic</label>
+<input id="topic" placeholder="Enter your video topic">
+
+<label>Video language</label>
+<select id="language">
+<option>Hindi</option>
+<option>Bengali</option>
+<option>English</option>
+</select>
+
+<label>Video style</label>
+<select id="style">
+<option>3D Mythological Cartoon</option>
+<option>Cinematic Animation</option>
+<option>3D Horror Animation</option>
+</select>
+
+<label>Video duration</label>
+<select id="duration">
+<option value="30">30 Seconds</option>
+<option value="45">45 Seconds</option>
+<option value="60" selected>60 Seconds</option>
+<option value="90">90 Seconds</option>
+<option value="120">120 Seconds</option>
+</select>
+
+<button onclick="start()">Start my video</button>
+<p id="status">Agent ready. Waiting for your command.</p>
+</div>
+</div>
+
+<script>
+function start(){
+const topic=document.getElementById("topic").value.trim();
+const language=document.getElementById("language").value;
+const style=document.getElementById("style").value;
+const duration=document.getElementById("duration").value;
+const status=document.getElementById("status");
+
+if(!topic){
+status.innerText="Please enter a video topic.";
+return;
+}
+
+status.innerText=
+"Command received! Topic: "+topic+
+" | Language: "+language+
+" | Style: "+style+
+" | Duration: "+duration+" seconds. AI services are not connected yet.";
+}
+</script>
+</body>
+</html>
