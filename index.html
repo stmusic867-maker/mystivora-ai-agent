@@ -76,47 +76,67 @@ status.innerText=
 " | Duration: "+duration+" seconds. AI services are not connected yet.";
 }
 </script>
-  <script>
-document.querySelector("form")?.addEventListener("submit", async function(e) {
-  e.preventDefault();
 
-  const topic = document.querySelector('input')?.value;
+<div id="ai-script-result" style="margin:20px;padding:15px;background:#222;color:white;border-radius:12px;white-space:pre-wrap;"></div>
 
-  if (!topic) {
-    alert("Please enter video topic");
-    return;
-  }
+<script>
+const videoForm = document.querySelector("form");
 
-  const button = document.querySelector('button');
-  button.disabled = true;
-  button.innerText = "Please wait...";
+if (videoForm) {
+  videoForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
 
-  try {
-    const response = await fetch(
-      "https://mystivora-ai-agent.onrender.com/create-video",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          topic: topic,
-          language: "Hindi",
-          style: "3D Mythological Cartoon",
-          duration: "60 Seconds"
-        })
+    const topic = document.querySelector('input')?.value;
+    const result = document.getElementById("ai-script-result");
+    const button = videoForm.querySelector("button");
+
+    if (!topic) {
+      alert("Please enter a video topic");
+      return;
+    }
+
+    result.textContent = "Gemini AI Hindi script তৈরি করছে...";
+
+    if (button) {
+      button.disabled = true;
+      button.textContent = "Generating...";
+    }
+
+    try {
+      const response = await fetch(
+        "https://mystivora-ai-agent.onrender.com/create-video",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+            topic: topic,
+            language: "Hindi",
+            style: "3D Mythological Cartoon",
+            duration: "60 Seconds"
+          })
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Script generation failed");
       }
-    );
 
-    const data = await response.json();
-    alert(data.message || data.error);
-  } catch (error) {
-    alert("Connection failed. Please try again.");
-  }
+      result.textContent = data.script || data.message;
 
-  button.disabled = false;
-  button.innerText = "Start my video";
-});
-  </script>
+    } catch (error) {
+      result.textContent = "Error: " + error.message;
+    } finally {
+      if (button) {
+        button.disabled = false;
+        button.textContent = "Start my video";
+      }
+    }
+  });
+}
+</script>
 </body>
 </html>
