@@ -57,17 +57,55 @@ button{background:#14c9dc;color:#07131b;font-weight:bold}
 </div>
 
 <script>
-function start(){
-const topic=document.getElementById("topic").value.trim();
-const language=document.getElementById("language").value;
-const style=document.getElementById("style").value;
-const duration=document.getElementById("duration").value;
-const status=document.getElementById("status");
+<script>
+async function start() {
+  const topic = document.getElementById("topic").value.trim();
+  const language = document.getElementById("language").value;
+  const style = document.getElementById("style").value;
+  const duration = document.getElementById("duration").value;
+  const status = document.getElementById("status");
+  const result = document.getElementById("ai-script-result");
+  const button = document.querySelector("button");
 
-if(!topic){
-status.innerText="Please enter a video topic.";
-return;
+  if (!topic) {
+    status.innerText = "Please enter a video topic.";
+    return;
+  }
+
+  status.innerText = "Gemini AI script তৈরি করছে...";
+  result.innerText = "";
+  button.disabled = true;
+  button.innerText = "Generating...";
+
+  try {
+    const response = await fetch("https://mystivora-ai-agent.onrender.com/create-video", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        topic,
+        language,
+        style,
+        duration: duration + " Seconds"
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Script generation failed");
+    }
+
+    status.innerText = "Hindi script তৈরি হয়েছে!";
+    result.innerText = data.script || data.message || "No script returned.";
+  } catch (error) {
+    status.innerText = "Script তৈরি করা যায়নি.";
+    result.innerText = "Error: " + error.message;
+  } finally {
+    button.disabled = false;
+    button.innerText = "Start my video";
+  }
 }
+</script>
 
 status.innerText=
 "Command received! Topic: "+topic+
@@ -79,64 +117,6 @@ status.innerText=
 
 <div id="ai-script-result" style="margin:20px;padding:15px;background:#222;color:white;border-radius:12px;white-space:pre-wrap;"></div>
 
-<script>
-const videoForm = document.querySelector("form");
 
-if (videoForm) {
-  videoForm.addEventListener("submit", async function(event) {
-    event.preventDefault();
-
-    const topic = document.querySelector('input')?.value;
-    const result = document.getElementById("ai-script-result");
-    const button = videoForm.querySelector("button");
-
-    if (!topic) {
-      alert("Please enter a video topic");
-      return;
-    }
-
-    result.textContent = "Gemini AI Hindi script তৈরি করছে...";
-
-    if (button) {
-      button.disabled = true;
-      button.textContent = "Generating...";
-    }
-
-    try {
-      const response = await fetch(
-        "https://mystivora-ai-agent.onrender.com/create-video",
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-            topic: topic,
-            language: "Hindi",
-            style: "3D Mythological Cartoon",
-            duration: "60 Seconds"
-          })
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Script generation failed");
-      }
-
-      result.textContent = data.script || data.message;
-
-    } catch (error) {
-      result.textContent = "Error: " + error.message;
-    } finally {
-      if (button) {
-        button.disabled = false;
-        button.textContent = "Start my video";
-      }
-    }
-  });
-}
-</script>
 </body>
 </html>
