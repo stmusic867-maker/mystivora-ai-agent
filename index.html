@@ -6,317 +6,237 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#101522">
 <title>Mystivora AI Agent</title>
-
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  padding: 20px;
-  background: #101522;
-  color: white;
-  font-family: Arial, sans-serif;
-}
-
-.container {
-  max-width: 600px;
-  margin: 0 auto;
-}
-
-h1 {
-  color: #69e3ff;
-  text-align: center;
-}
-
-.subtitle {
-  text-align: center;
-  color: #b8c5d8;
-}
-
-.card {
-  background: #1b2638;
-  padding: 20px;
-  border-radius: 16px;
-  margin-top: 25px;
-}
-
-label {
-  display: block;
-  margin-top: 18px;
-  font-weight: bold;
-}
-
-input, select, button {
-  width: 100%;
-  padding: 14px;
-  margin-top: 9px;
-  border-radius: 9px;
-  border: none;
-  font-size: 16px;
-}
-
-input, select {
-  background: #29364a;
-  color: white;
-}
-
-button {
-  background: #14c9dc;
-  color: #07131b;
-  font-weight: bold;
-  cursor: pointer;
-}
-
-button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-#status {
-  color: #65e6a0;
-  text-align: center;
-  margin-top: 18px;
-  overflow-wrap: anywhere;
-}
-
-.result-box {
-  background: #1b2638;
-  padding: 18px;
-  border-radius: 14px;
-  margin-top: 22px;
-  display: none;
-}
-
-#ai-script-result {
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
-  line-height: 1.7;
-  color: #ffffff;
-}
-
-.copy-button {
-  background: #ffc857;
-  margin-top: 15px;
-}
-
-.footer {
-  text-align: center;
-  color: #8290a5;
-  font-size: 12px;
-  margin-top: 25px;
-}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:#101522;color:white;font-family:Arial,sans-serif}
+.container{max-width:600px;margin:0 auto}
+h1{color:#69e3ff;text-align:center}
+.subtitle{text-align:center;color:#b8c5d8}
+.card,.result-box{background:#1b2638;padding:20px;border-radius:16px;margin-top:25px}
+label{display:block;margin-top:18px;font-weight:bold}
+input,select,button{width:100%;padding:14px;margin-top:9px;border-radius:9px;border:none;font-size:16px}
+input,select{background:#29364a;color:white}
+button{background:#14c9dc;color:#07131b;font-weight:bold;cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+#status{color:#65e6a0;text-align:center;margin-top:18px;overflow-wrap:anywhere}
+.result-box{display:none}
+#ai-script-result{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7;color:white}
+.copy-button{background:#ffc857;margin-top:15px}
+.voice-button{background:#a78bfa;margin-top:15px}
+audio{width:100%;margin-top:15px}
+.download-button{display:block;text-align:center;background:#65e6a0;color:#07131b;padding:14px;border-radius:9px;margin-top:12px;text-decoration:none;font-weight:bold}
+.footer{text-align:center;color:#8290a5;font-size:12px;margin-top:25px}
 </style>
 </head>
-
 <body>
-
 <div class="container">
+<h1>🎬 Mystivora AI Agent</h1>
+<p class="subtitle">Your Personal YouTube Video Assistant</p>
 
-  <h1>🎬 Mystivora AI Agent</h1>
-  <p class="subtitle">Your Personal YouTube Video Assistant</p>
+<div class="card">
+<h2>Create a Video Script</h2>
+<form id="video-form">
+<label for="topic">Video Topic</label>
+<input id="topic" type="text" placeholder="Enter your video topic" required>
 
-  <div class="card">
+<label for="language">Video Language</label>
+<select id="language">
+<option value="Hindi">Hindi</option>
+<option value="Bengali">Bengali</option>
+<option value="English">English</option>
+</select>
 
-    <h2>Create a Video</h2>
+<label for="style">Video Style</label>
+<select id="style">
+<option value="3D Mythological Cartoon">3D Mythological Cartoon</option>
+<option value="Cinematic Animation">Cinematic Animation</option>
+<option value="3D Horror Animation">3D Horror Animation</option>
+</select>
 
-    <form id="video-form">
+<label for="duration">Video Duration</label>
+<select id="duration">
+<option value="30">30 Seconds</option>
+<option value="45">45 Seconds</option>
+<option value="60" selected>60 Seconds</option>
+<option value="90">90 Seconds</option>
+<option value="120">120 Seconds</option>
+</select>
 
-      <label for="topic">Video Topic</label>
-      <input
-        id="topic"
-        type="text"
-        placeholder="Enter your video topic"
-        required
-      >
+<button id="generate-btn" type="submit">🚀 Generate Script</button>
+</form>
+<p id="status" role="status" aria-live="polite">Agent ready. Waiting for your command.</p>
+</div>
 
-      <label for="language">Video Language</label>
-      <select id="language">
-        <option value="Hindi">Hindi</option>
-        <option value="Bengali">Bengali</option>
-        <option value="English">English</option>
-      </select>
+<div class="result-box" id="result-box">
+<h2>📝 Your AI Script</h2>
+<div id="ai-script-result"></div>
+<button type="button" class="copy-button" id="copy-btn">📋 Copy Script</button>
 
-      <label for="style">Video Style</label>
-      <select id="style">
-        <option value="3D Mythological Cartoon">
-          3D Mythological Cartoon
-        </option>
-        <option value="Cinematic Animation">
-          Cinematic Animation
-        </option>
-        <option value="3D Horror Animation">
-          3D Horror Animation
-        </option>
-      </select>
+<div class="card">
+<h2>🎙️ Generate Hindi Voice</h2>
+<label for="voice-select">Select ElevenLabs Voice</label>
+<select id="voice-select">
+<option value="">Loading voices...</option>
+</select>
+<button type="button" id="voice-btn" class="voice-button">🎧 Generate Voice MP3</button>
+<p id="voice-status" role="status" aria-live="polite"></p>
+<audio id="audio-player" controls style="display:none"></audio>
+<a id="download-link" class="download-button" style="display:none" download="mystivora-hindi-voice.mp3">⬇️ Download MP3</a>
+</div>
+</div>
 
-      <label for="duration">Video Duration</label>
-      <select id="duration">
-        <option value="30">30 Seconds</option>
-        <option value="45">45 Seconds</option>
-        <option value="60" selected>60 Seconds</option>
-        <option value="90">90 Seconds</option>
-        <option value="120">120 Seconds</option>
-      </select>
-
-      <button id="generate-btn" type="submit">
-        🚀 Start My Video
-      </button>
-
-    </form>
-
-    <p id="status" role="status" aria-live="polite">
-      Agent ready. Waiting for your command.
-    </p>
-
-  </div>
-
-  <div class="result-box" id="result-box">
-
-    <h2>📝 Your AI Script</h2>
-
-    <div id="ai-script-result"></div>
-
-    <button
-      type="button"
-      class="copy-button"
-      id="copy-btn"
-    >
-      📋 Copy Script
-    </button>
-
-  </div>
-
-  <p class="footer">
-    Mystivora AI Agent | Powered by Gemini AI
-  </p>
-
+<p class="footer">Mystivora AI Agent | Gemini AI + ElevenLabs</p>
 </div>
 
 <script>
-const API_URL =
-  "https://mystivora-ai-agent.onrender.com/create-video";
+const BASE_URL="https://mystivora-ai-agent.onrender.com";
 
-const form = document.getElementById("video-form");
-const topicInput = document.getElementById("topic");
-const languageSelect = document.getElementById("language");
-const styleSelect = document.getElementById("style");
-const durationSelect = document.getElementById("duration");
+const form=document.getElementById("video-form");
+const topicInput=document.getElementById("topic");
+const languageSelect=document.getElementById("language");
+const styleSelect=document.getElementById("style");
+const durationSelect=document.getElementById("duration");
+const statusBox=document.getElementById("status");
+const generateButton=document.getElementById("generate-btn");
+const resultBox=document.getElementById("result-box");
+const scriptBox=document.getElementById("ai-script-result");
+const copyButton=document.getElementById("copy-btn");
 
-const statusBox = document.getElementById("status");
-const generateButton = document.getElementById("generate-btn");
-const resultBox = document.getElementById("result-box");
-const scriptBox = document.getElementById("ai-script-result");
-const copyButton = document.getElementById("copy-btn");
+const voiceSelect=document.getElementById("voice-select");
+const voiceButton=document.getElementById("voice-btn");
+const voiceStatus=document.getElementById("voice-status");
+const audioPlayer=document.getElementById("audio-player");
+const downloadLink=document.getElementById("download-link");
 
-form.addEventListener("submit", async function(event) {
+let audioUrl=null;
+
+async function loadVoices(){
+  try{
+    const response=await fetch(BASE_URL+"/voices");
+    const data=await response.json();
+
+    if(!response.ok) throw new Error(data.error||"Could not load voices.");
+
+    voiceSelect.innerHTML='<option value="">Choose a voice</option>';
+
+    const voices=data.voices||[];
+
+    voices.forEach(voice=>{
+      const option=document.createElement("option");
+      option.value=voice.voice_id;
+      option.textContent=voice.name+(voice.category?" ("+voice.category+")":"");
+      voiceSelect.appendChild(option);
+    });
+
+    if(!voices.length){
+      voiceSelect.innerHTML='<option value="">No voices found</option>';
+    }
+  }catch(error){
+    voiceSelect.innerHTML='<option value="">Voice loading failed</option>';
+    voiceStatus.textContent=error.message;
+  }
+}
+
+form.addEventListener("submit",async function(event){
   event.preventDefault();
 
-  const topic = topicInput.value.trim();
-  const language = languageSelect.value;
-  const style = styleSelect.value;
-  const duration = durationSelect.value;
+  const topic=topicInput.value.trim();
+  if(!topic)return;
 
-  if (!topic) {
-    statusBox.textContent = "Please enter a video topic.";
-    topicInput.focus();
-    return;
-  }
+  generateButton.disabled=true;
+  generateButton.textContent="Generating...";
+  statusBox.textContent="Gemini AI is creating your script. Please wait...";
+  resultBox.style.display="none";
+  scriptBox.textContent="";
 
-  generateButton.disabled = true;
-  generateButton.textContent = "Generating...";
-  copyButton.disabled = true;
-
-  statusBox.textContent =
-    "Gemini AI is creating your script. Please wait...";
-
-  resultBox.style.display = "none";
-  scriptBox.textContent = "";
-
-  try {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        topic: topic,
-        language: language,
-        style: style,
-        duration: duration + " Seconds"
+  try{
+    const response=await fetch(BASE_URL+"/create-video",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        topic,
+        language:languageSelect.value,
+        style:styleSelect.value,
+        duration:durationSelect.value+" Seconds"
       })
     });
 
-    const responseText = await response.text();
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||"Script generation failed.");
+    if(!data.script)throw new Error("No script returned.");
 
-    let data;
-
-    try {
-      data = JSON.parse(responseText);
-    } catch {
-      throw new Error(
-        "Server returned an invalid response. Please try again."
-      );
-    }
-
-    if (!response.ok) {
-      throw new Error(
-        data.error || "Script generation failed."
-      );
-    }
-
-    if (!data.script) {
-      throw new Error("No script was returned by Gemini AI.");
-    }
-
-    scriptBox.textContent = data.script;
-    resultBox.style.display = "block";
-
-    statusBox.textContent =
-      language + " script generated successfully!";
-
-    copyButton.disabled = false;
-
-  } catch (error) {
-
-    statusBox.textContent = "Script generation failed.";
-
-    scriptBox.textContent =
-      "Error: " + error.message;
-
-    resultBox.style.display = "block";
-
-  } finally {
-
-    generateButton.disabled = false;
-    generateButton.textContent = "🚀 Start My Video";
-
+    scriptBox.textContent=data.script;
+    resultBox.style.display="block";
+    statusBox.textContent="Script generated successfully!";
+    copyButton.disabled=false;
+    loadVoices();
+  }catch(error){
+    statusBox.textContent="Error: "+error.message;
+  }finally{
+    generateButton.disabled=false;
+    generateButton.textContent="🚀 Generate Script";
   }
 });
 
-copyButton.addEventListener("click", async function() {
+copyButton.addEventListener("click",async function(){
+  try{
+    await navigator.clipboard.writeText(scriptBox.textContent);
+    copyButton.textContent="Copied Successfully!";
+  }catch{
+    statusBox.textContent="Please select and copy the script manually.";
+  }
+});
 
-  const script = scriptBox.textContent;
+voiceButton.addEventListener("click",async function(){
+  const script=scriptBox.textContent.trim();
+  const voiceId=voiceSelect.value;
 
-  if (!script) return;
-
-  try {
-    await navigator.clipboard.writeText(script);
-
-    copyButton.textContent = "Copied Successfully!";
-
-    setTimeout(() => {
-      copyButton.textContent = "📋 Copy Script";
-    }, 2000);
-
-  } catch {
-    statusBox.textContent =
-      "Copy failed. Please select and copy the script manually.";
+  if(!script){
+    voiceStatus.textContent="Generate a script first.";
+    return;
+  }
+  if(!voiceId){
+    voiceStatus.textContent="Please select a voice.";
+    return;
   }
 
+  voiceButton.disabled=true;
+  voiceButton.textContent="Generating Voice...";
+  voiceStatus.textContent="ElevenLabs is creating your voice. Please wait...";
+  audioPlayer.style.display="none";
+  downloadLink.style.display="none";
+
+  try{
+    const response=await fetch(BASE_URL+"/generate-voice",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({text:script,voice_id:voiceId})
+    });
+
+    if(!response.ok){
+      const errorData=await response.json();
+      throw new Error(errorData.error||"Voice generation failed.");
+    }
+
+    const audioBlob=await response.blob();
+
+    if(audioUrl)URL.revokeObjectURL(audioUrl);
+    audioUrl=URL.createObjectURL(audioBlob);
+
+    audioPlayer.src=audioUrl;
+    audioPlayer.style.display="block";
+    downloadLink.href=audioUrl;
+    downloadLink.style.display="block";
+    voiceStatus.textContent="Hindi voice generated successfully!";
+  }catch(error){
+    voiceStatus.textContent="Error: "+error.message;
+  }finally{
+    voiceButton.disabled=false;
+    voiceButton.textContent="🎧 Generate Voice MP3";
+  }
 });
+
+loadVoices();
 </script>
-
 </body>
 </html>
