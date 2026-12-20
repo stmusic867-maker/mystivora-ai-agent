@@ -1,6 +1,7 @@
 
 import express from "express";
 import cors from "cors";
+import * as googleTTS from "@sefinek/google-tts-api";
 
 const app = express();
 
@@ -28,7 +29,9 @@ app.post("/create-video", async (req, res) => {
     const apiKey = process.env.GEMINI_API_KEY?.trim();
 
     if (!apiKey) {
-      return res.status(500).json({ error: "Gemini API key is missing in Render." });
+      return res.status(500).json({
+        error: "Gemini API key is missing in Render."
+      });
     }
 
     const selectedLanguage = language || "Hindi";
@@ -88,7 +91,9 @@ RULES:
       .trim();
 
     if (!script) {
-      return res.status(500).json({ error: "Gemini returned an empty script." });
+      return res.status(500).json({
+        error: "Gemini returned an empty script."
+      });
     }
 
     return res.json({
@@ -109,61 +114,30 @@ RULES:
   }
 });
 
-// Get available voices from ElevenLabs
-app.get("/voices", async (req, res) => {
-  try {
-    const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
-
-    if (!apiKey) {
-      return res.status(500).json({
-        error: "ElevenLabs API key is missing in Render."
-      });
-    }
-
-    const response = await fetch(
-      "https://api.elevenlabs.io/v2/voices?page_size=100",
+// Hindi voice list
+app.get("/voices", (req, res) => {
+  return res.json({
+    status: "success",
+    voices: [
       {
-        headers: {
-          "xi-api-key": apiKey
-        }
+        voice_id: "hi",
+        name: "Google Hindi Voice",
+        category: "Hindi",
+        preview_url: ""
       }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      console.error("ElevenLabs voices error:", data);
-      return res.status(response.status).json({
-        error: data.detail?.message || "Could not load ElevenLabs voices."
-      });
-    }
-
-    const voices = (data.voices || []).map(voice => ({
-      voice_id: voice.voice_id,
-      name: voice.name,
-      category: voice.category || "",
-      preview_url: voice.preview_url || ""
-    }));
-
-    return res.json({ status: "success", voices });
-
-  } catch (error) {
-    console.error("Voices Error:", error);
-    return res.status(500).json({ error: "Could not load voices." });
-  }
+    ]
+  });
 });
 
-// Generate Hindi voice MP3 with ElevenLabs
+// Generate Hindi MP3 with Google TTS
 app.post("/generate-voice", async (req, res) => {
   try {
-    const { text, voice_id } = req.body || {};
+    const { text } = req.body || {};
 
     if (!text || !text.trim()) {
-      return res.status(400).json({ error: "Please provide a script first." });
-    }
-
-    if (!voice_id || typeof voice_id !== "string") {
-      return res.status(400).json({ error: "Please select a voice." });
+      return res.status(400).json({
+        error: "Please provide a script first."
+      });
     }
 
     if (text.length > 5000) {
@@ -172,57 +146,41 @@ app.post("/generate-voice", async (req, res) => {
       });
     }
 
-    const apiKey = process.env.ELEVENLABS_API_KEY?.trim();
-
-    if (!apiKey) {
-      return res.status(500).json({
-        error: "ElevenLabs API key is missing in Render."
-      });
-    }
-
-    const response = await fetch(
-      `https://api.elevenlabs.io/v1/text-to-speech/${encodeURIComponent(voice_id)}?output_format=mp3_44100_128`,
+    const audioParts = await googleTTS.getAllAudioBase64(
+      text.trim(),
       {
-        method: "POST",
-        headers: {
-          "xi-api-key": apiKey,
-          "Content-Type": "application/json",
-          "Accept": "audio/mpeg"
-        },
-        body: JSON.stringify({
-          text: text.trim(),
-          model_id: "eleven_v3",
-          voice_settings: {
-            stability: 0.5,
-            similarity_boost: 0.75,
-            style: 0.65,
-            use_speaker_boost: true
-          }
-        })
+        lang: "hi",
+        slow: false,
+        timeout: 20000,
+        splitPunct: "।,!?;:"
       }
     );
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      console.error("ElevenLabs TTS Error:", errorText);
-      return res.status(response.status).json({
-        error: "ElevenLabs could not generate the voice. Check the selected voice and API access.",
-        details: errorText.slice(0, 500)
+    if (!audioParts || audioParts.length === 0) {
+      return res.status(500).json({
+        error: "Google TTS returned no audio."
       });
     }
 
-    const audioBuffer = Buffer.from(await response.arrayBuffer());
+    const audioBuffers = audioParts.map(part =>
+      Buffer.from(part.base64, "base64")
+    );
+
+    const audioBuffer = Buffer.concat(audioBuffers);
 
     res.setHeader("Content-Type", "audio/mpeg");
-    res.setHeader("Content-Disposition", 'attachment; filename="mystivora-hindi-voice.mp3"');
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="mystivora-hindi-voice.mp3"'
+    );
     res.setHeader("Content-Length", audioBuffer.length);
 
     return res.send(audioBuffer);
 
   } catch (error) {
-    console.error("Voice Generation Error:", error);
+    console.error("Google TTS Error:", error);
     return res.status(500).json({
-      error: "Something went wrong while generating the voice."
+      error: "Hindi voice generation failed. Please try again."
     });
   }
 });
