@@ -185,6 +185,57 @@ app.post("/generate-voice", async (req, res) => {
   }
 });
 
+// Generate AI Image
+app.post("/generate-image", async (req, res) => {
+  try {
+    const { prompt } = req.body || {};
+
+    if (!prompt || !prompt.trim()) {
+      return res.status(400).json({
+        error: "Please provide an image prompt."
+      });
+    }
+
+    const imageUrl =
+      "https://image.pollinations.ai/prompt/" +
+      encodeURIComponent(prompt.trim()) +
+      "?width=432&height=768";
+
+    const response = await fetch(imageUrl);
+
+    if (!response.ok) {
+      return res.status(response.status).json({
+        error: "AI image generation failed. Please try again later."
+      });
+    }
+
+    const contentType =
+      response.headers.get("content-type") || "";
+
+    if (!contentType.startsWith("image/")) {
+      return res.status(500).json({
+        error: "Invalid image response."
+      });
+    }
+
+    const imageBuffer = Buffer.from(
+      await response.arrayBuffer()
+    );
+
+    res.setHeader("Content-Type", contentType);
+    res.setHeader("Content-Length", imageBuffer.length);
+
+    return res.send(imageBuffer);
+
+  } catch (error) {
+    console.error("Image Generation Error:", error);
+
+    return res.status(500).json({
+      error: "Image generation failed."
+    });
+  }
+});
+
 // Start server
 const PORT = process.env.PORT || 3000;
 
