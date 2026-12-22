@@ -1,3 +1,4 @@
+
 {
   "name": "mystivora-ai-agent",
   "version": "1.0.0",
@@ -8,6 +9,7 @@
   "dependencies": {
     "express": "^4.21.2",
     "cors": "^2.8.5",
-    "@sefinek/google-tts-api": "^2.1.15"
+    "@sefinek/google-tts-api": "^2.1.15",
+    "ffmpeg-static": "^5.2.0"
   }
 }
