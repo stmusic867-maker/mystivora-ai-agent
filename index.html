@@ -107,7 +107,13 @@ const voiceButton=document.getElementById("voice-btn");
 const voiceStatus=document.getElementById("voice-status");
 const audioPlayer=document.getElementById("audio-player");
 const downloadLink=document.getElementById("download-link");
+const imagePrompt=document.getElementById("image-prompt");
+const imageButton=document.getElementById("image-btn");
+const imageStatus=document.getElementById("image-status");
+const generatedImage=document.getElementById("generated-image");
+const imageDownload=document.getElementById("image-download");
 
+let imageUrl=null;
 let audioUrl=null;
 
 async function loadVoices(){
@@ -235,7 +241,53 @@ voiceButton.addEventListener("click",async function(){
     voiceButton.textContent="🎧 Generate Voice MP3";
   }
 });
+imageButton.addEventListener("click",async function(){
 
+  const prompt=imagePrompt.value.trim();
+
+  if(!prompt){
+    imageStatus.textContent="Please enter an image prompt.";
+    return;
+  }
+
+  imageButton.disabled=true;
+  imageButton.textContent="Generating Image...";
+  imageStatus.textContent="AI is creating your image. Please wait...";
+
+  try{
+    const response=await fetch(BASE_URL+"/generate-image",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({prompt})
+    });
+
+    if(!response.ok){
+      const errorData=await response.json();
+      throw new Error(errorData.error||"Image generation failed.");
+    }
+
+    const blob=await response.blob();
+
+    if(imageUrl)URL.revokeObjectURL(imageUrl);
+
+    imageUrl=URL.createObjectURL(blob);
+
+    generatedImage.src=imageUrl;
+    generatedImage.style.display="block";
+
+    imageDownload.href=imageUrl;
+    imageDownload.style.display="block";
+
+    imageStatus.textContent="AI Image generated successfully!";
+
+  }catch(error){
+    imageStatus.textContent="Error: "+error.message;
+  }finally{
+    imageButton.disabled=false;
+    imageButton.textContent="🎨 Generate AI Image";
+  }
+
+});
 loadVoices();
 </script>
 </body>
