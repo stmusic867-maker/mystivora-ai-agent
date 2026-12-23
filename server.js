@@ -113,7 +113,121 @@ RULES:
     });
   }
 });
+// Generate Scenes and Image Prompts from Script
+app.post("/generate-scenes", async (req, res) => {
+  try {
+    const { script, language, style, duration } = req.body || {};
 
+    if (!script || !script.trim()) {
+      return res.status(400).json({
+        error: "Please provide a video script."
+      });
+    }
+
+    const apiKey = process.env.GEMINI_API_KEY?.trim();
+
+    if (!apiKey) {
+      return res.status(500).json({
+        error: "Gemini API key is missing in Render."
+      });
+    }
+
+    const prompt = `
+You are an expert cinematic storyboard creator.
+
+Analyze this complete YouTube Shorts voice-over script.
+
+SCRIPT:
+${script}
+
+LANGUAGE: ${language || "Hindi"}
+VISUAL STYLE: ${style || "3D Mythological Cartoon"}
+DURATION: ${duration || "60 Seconds"}
+
+TASK:
+1. Divide the script into suitable visual scenes.
+2. Keep every scene in the correct story order.
+3. Write a detailed English image prompt for each scene.
+4. Maintain consistent character appearance across scenes.
+5. Use cinematic 3D Indian mythological cartoon visuals.
+6. Use vertical 9:16 composition.
+7. Do not add text or subtitles inside images.
+8. Match each scene with the relevant narration.
+9. Create enough scenes to cover the complete script.
+
+Return ONLY valid JSON in this format:
+
+{
+  "scenes": [
+    {
+      "scene_number": 1,
+      "narration": "Relevant script line",
+      "image_prompt": "Detailed English image generation prompt"
+    }
+  ]
+}
+`;
+
+    const response = await fetch(
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey
+        },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.7,
+            maxOutputTokens: 8192,
+            responseMimeType: "application/json"
+          }
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.error("Scene Generator Error:", data);
+      return res.status(response.status).json({
+        error: data.error?.message || "Scene generation failed."
+      });
+    }
+
+    const result = data.candidates?.[0]?.content?.parts
+      ?.map(part => part.text || "")
+      .join("")
+      .trim();
+
+    if (!result) {
+      return res.status(500).json({
+        error: "Gemini returned empty scene data."
+      });
+    }
+
+    const sceneData = JSON.parse(result);
+
+    if (!Array.isArray(sceneData.scenes) || sceneData.scenes.length === 0) {
+      return res.status(500).json({
+        error: "No scenes were generated."
+      });
+    }
+
+    return res.json({
+      status: "success",
+      scenes: sceneData.scenes
+    });
+
+  } catch (error) {
+    console.error("Scene Generation Error:", error);
+
+    return res.status(500).json({
+      error: "Could not generate scenes. Please try again."
+    });
+  }
+});
 // Hindi voice list
 app.get("/voices", (req, res) => {
   return res.json({
