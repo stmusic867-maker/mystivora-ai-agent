@@ -390,14 +390,12 @@ allImagesButton.addEventListener("click", async function () {
                 "Content-Type": "application/json"
               },
               body: JSON.stringify({
-                prompt:
-                  
-"Premium Indian Mythological 3D Animated Movie Style, stylized expressive 3D cartoon characters, Unreal Engine cinematic rendering, epic movie quality VFX environment, dramatic volumetric lighting, highly detailed Indian traditional costumes, ornate gold jewelry, authentic Indian crowns, beautiful divine character design, rich cinematic colors, magical atmosphere, consistent character face and costume across all scenes, ancient Indian architecture, vertical 9:16 composition, not photorealistic, no text, no watermark. " +
-
-                  scene.image_prompt
-              })
-            }
-          );
+  prompt:
+    "MAIN SUBJECT AND ACTION: " +
+    (scene.image_prompt || scene.narration) +
+    ". VISUAL STYLE: Premium Indian mythological 3D animated movie, stylized expressive 3D cartoon characters, Unreal Engine inspired cinematic rendering, epic VFX environment, dramatic volumetric lighting, highly detailed Indian traditional costumes, ornate gold jewelry, authentic Indian crowns, rich cinematic colors, magical atmosphere, consistent character face and costume, vertical 9:16 composition, not photorealistic, no text, no watermark.",
+  seed: Date.now() + i
+})
 
           if (!response.ok) {
             const errorData = await response.json();
