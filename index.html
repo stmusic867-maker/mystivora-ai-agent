@@ -84,7 +84,23 @@ audio{width:100%;margin-top:15px}
 <a id="download-link" class="download-button" style="display:none" download="mystivora-hindi-voice.mp3">⬇️ Download MP3</a>
 </div>
 </div>
+<div class="card">
+  <h2>🎬 Automatic Scene Generator</h2>
 
+  <p id="scene-status">
+    Generate a script first.
+  </p>
+
+  <button type="button" id="scene-btn" class="voice-button">
+    ✨ Generate Scene Prompts
+  </button>
+
+  <button type="button" id="all-images-btn" disabled>
+    🎨 Generate All Images
+  </button>
+
+  <div id="scene-results"></div>
+</div>
 <p class="footer">Mystivora AI Agent | Gemini AI + Google TTS</p>
 </div>
 
@@ -107,13 +123,13 @@ const voiceButton=document.getElementById("voice-btn");
 const voiceStatus=document.getElementById("voice-status");
 const audioPlayer=document.getElementById("audio-player");
 const downloadLink=document.getElementById("download-link");
-const imagePrompt=document.getElementById("image-prompt");
-const imageButton=document.getElementById("image-btn");
-const imageStatus=document.getElementById("image-status");
-const generatedImage=document.getElementById("generated-image");
-const imageDownload=document.getElementById("image-download");
+const sceneButton=document.getElementById("scene-btn");
+const sceneStatus=document.getElementById("scene-status");
+const sceneResults=document.getElementById("scene-results");
+const allImagesButton=document.getElementById("all-images-btn");
 
-let imageUrl=null;
+let generatedScenes=[];
+let imageUrls=[];
 let audioUrl=null;
 
 async function loadVoices(){
@@ -241,52 +257,119 @@ voiceButton.addEventListener("click",async function(){
     voiceButton.textContent="🎧 Generate Voice MP3";
   }
 });
-imageButton.addEventListener("click",async function(){
+// Generate Scene Prompts from Script
+sceneButton.addEventListener("click",async function(){
 
-  const prompt=imagePrompt.value.trim();
+  const script=scriptBox.textContent.trim();
 
-  if(!prompt){
-    imageStatus.textContent="Please enter an image prompt.";
+  if(!script){
+    sceneStatus.textContent="Generate a script first.";
     return;
   }
 
-  imageButton.disabled=true;
-  imageButton.textContent="Generating Image...";
-  imageStatus.textContent="AI is creating your image. Please wait...";
+  sceneButton.disabled=true;
+  allImagesButton.disabled=true;
+  sceneStatus.textContent="AI is analyzing your script...";
+
+  sceneResults.innerHTML="";
+  generatedScenes=[];
+  imageUrls.forEach(url=>URL.revokeObjectURL(url));
+  imageUrls=[];
 
   try{
-    const response=await fetch(BASE_URL+"/generate-image",{
+    const response=await fetch(BASE_URL+"/generate-scenes",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({prompt})
+      body:JSON.stringify({
+        script,
+        language:languageSelect.value,
+        style:styleSelect.value,
+        duration:durationSelect.value+" Seconds"
+      })
     });
 
-    if(!response.ok){
-      const errorData=await response.json();
-      throw new Error(errorData.error||"Image generation failed.");
-    }
+    const data=await response.json();
 
-    const blob=await response.blob();
+    if(!response.ok)throw new Error(data.error||"Scene generation failed.");
 
-    if(imageUrl)URL.revokeObjectURL(imageUrl);
+    generatedScenes=data.scenes;
 
-    imageUrl=URL.createObjectURL(blob);
+    generatedScenes.forEach(scene=>{
+      const card=document.createElement("div");
+      card.className="card";
 
-    generatedImage.src=imageUrl;
-    generatedImage.style.display="block";
+      const heading=document.createElement("h3");
+      heading.textContent="Scene "+scene.scene_number;
 
-    imageDownload.href=imageUrl;
-    imageDownload.style.display="block";
+      const narration=document.createElement("p");
+      narration.textContent="Narration: "+scene.narration;
 
-    imageStatus.textContent="AI Image generated successfully!";
+      const prompt=document.createElement("p");
+      prompt.textContent="Image Prompt: "+scene.image_prompt;
+
+      const image=document.createElement("img");
+      image.style.cssText="width:100%;border-radius:12px;margin-top:12px;display:none;";
+
+      card.append(heading,narration,prompt,image);
+      sceneResults.appendChild(card);
+    });
+
+    allImagesButton.disabled=false;
+    sceneStatus.textContent=generatedScenes.length+" scenes generated successfully!";
 
   }catch(error){
-    imageStatus.textContent="Error: "+error.message;
+    sceneStatus.textContent="Error: "+error.message;
   }finally{
-    imageButton.disabled=false;
-    imageButton.textContent="🎨 Generate AI Image";
+    sceneButton.disabled=false;
   }
+});
 
+// Generate All Scene Images
+allImagesButton.addEventListener("click",async function(){
+
+  if(!generatedScenes.length)return;
+
+  allImagesButton.disabled=true;
+
+  const images=sceneResults.querySelectorAll("img");
+
+  try{
+    for(let i=0;i<generatedScenes.length;i++){
+
+      const scene=generatedScenes[i];
+
+      allImagesButton.textContent=
+        "Generating Image "+(i+1)+"/"+generatedScenes.length;
+
+      sceneStatus.textContent="Creating Scene "+scene.scene_number+"...";
+
+      const response=await fetch(BASE_URL+"/generate-image",{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({prompt:scene.image_prompt})
+      });
+
+      if(!response.ok){
+        throw new Error("Image failed for Scene "+scene.scene_number);
+      }
+
+      const blob=await response.blob();
+      const url=URL.createObjectURL(blob);
+
+      imageUrls.push(url);
+
+      images[i].src=url;
+      images[i].style.display="block";
+    }
+
+    sceneStatus.textContent="All scene images generated successfully!";
+
+  }catch(error){
+    sceneStatus.textContent="Error: "+error.message;
+  }finally{
+    allImagesButton.disabled=false;
+    allImagesButton.textContent="🎨 Generate All Images";
+  }
 });
 loadVoices();
 </script>
