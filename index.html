@@ -324,7 +324,7 @@ sceneButton.addEventListener("click",async function(){
   }
 });
 
-// Generate All Scene Images
+// Generate All Scene Images with Auto Retry
 allImagesButton.addEventListener("click",async function(){
 
   if(!generatedScenes.length)return;
@@ -334,33 +334,70 @@ allImagesButton.addEventListener("click",async function(){
   const images=sceneResults.querySelectorAll("img");
 
   try{
+
     for(let i=0;i<generatedScenes.length;i++){
 
       const scene=generatedScenes[i];
 
-      allImagesButton.textContent=
-        "Generating Image "+(i+1)+"/"+generatedScenes.length;
+      let success=false;
+      let blob=null;
 
-      sceneStatus.textContent="Creating Scene "+scene.scene_number+"...";
+      for(let attempt=1;attempt<=3;attempt++){
 
-      const response=await fetch(BASE_URL+"/generate-image",{
-        method:"POST",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({prompt:scene.image_prompt})
-      });
+        allImagesButton.textContent=
+          "Scene "+scene.scene_number+" Attempt "+attempt+"/3";
 
-      if(!response.ok){
-        let errorMessage="Image failed for Scene "+scene.scene_number;
+        sceneStatus.textContent=
+          "Generating Scene "+scene.scene_number+"... Attempt "+attempt;
 
         try{
-          const errorData=await response.json();
-          errorMessage=errorData.error||errorData.message||errorMessage;
-        }catch(e){}
 
-        throw new Error(errorMessage);
+          const response=await fetch(BASE_URL+"/generate-image",{
+            method:"POST",
+            headers:{"Content-Type":"application/json"},
+            body:JSON.stringify({
+              prompt:
+                "Indian Mythological 3D Animated Cartoon Style, traditional Indian costumes, ornate Indian jewelry, Indian crown, ancient Indian architecture, cinematic lighting, vertical 9:16 composition, consistent character design, beautiful Indian mythological fantasy environment, not photorealistic. "+scene.image_prompt
+            })
+          });
+
+          if(!response.ok){
+            let message="Image generation failed";
+
+            try{
+              const errorData=await response.json();
+              message=errorData.error||message;
+            }catch(e){}
+
+            throw new Error(message);
+          }
+
+          blob=await response.blob();
+
+          if(!blob.size){
+            throw new Error("Empty image received");
+          }
+
+          success=true;
+          break;
+
+        }catch(error){
+
+          sceneStatus.textContent=
+            "Scene "+scene.scene_number+" failed. Retrying...";
+
+          if(attempt<3){
+            await new Promise(resolve=>setTimeout(resolve,3000));
+          }
+        }
       }
 
-      const blob=await response.blob();
+      if(!success){
+        throw new Error(
+          "Scene "+scene.scene_number+" failed after 3 attempts."
+        );
+      }
+
       const url=URL.createObjectURL(blob);
 
       imageUrls.push(url);
@@ -369,14 +406,20 @@ allImagesButton.addEventListener("click",async function(){
       images[i].style.display="block";
     }
 
-    sceneStatus.textContent="All scene images generated successfully!";
+    sceneStatus.textContent=
+      "All scene images generated successfully!";
 
   }catch(error){
+
     sceneStatus.textContent="Error: "+error.message;
+
   }finally{
+
     allImagesButton.disabled=false;
     allImagesButton.textContent="🎨 Generate All Images";
+
   }
+
 });
 loadVoices();
 </script>
