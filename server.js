@@ -132,37 +132,56 @@ app.post("/generate-scenes", async (req, res) => {
       });
     }
 
-    const prompt = `
-You are an expert cinematic storyboard creator.
+    
+const prompt = `
+You are a world-class Indian mythological cinematic storyboard director and AI image prompt engineer.
 
-Analyze this complete YouTube Shorts voice-over script.
+Analyze the complete YouTube Shorts voice-over script.
 
 SCRIPT:
 ${script}
 
 LANGUAGE: ${language || "Hindi"}
-VISUAL STYLE: ${style || "3D Mythological Cartoon"}
+VISUAL STYLE: Mystivora Epic 3D
 DURATION: ${duration || "60 Seconds"}
 
-TASK:
-1. Divide the script into suitable visual scenes.
-2. Keep every scene in the correct story order.
-3. Write a detailed English image prompt for each scene.
-4. Maintain consistent character appearance across scenes.
-5. Use cinematic 3D Indian mythological cartoon visuals.
-6. Use vertical 9:16 composition.
-7. Do not add text or subtitles inside images.
-8. Match each scene with the relevant narration.
-9. Create enough scenes to cover the complete script.
+VISUAL QUALITY REQUIREMENTS:
 
-Return ONLY valid JSON in this format:
+1. Create premium 3D animated movie quality visuals.
+2. Use stylized expressive 3D cartoon characters, NOT photorealistic humans.
+3. Use Unreal Engine inspired cinematic rendering and lighting.
+4. Create epic fantasy environments with dramatic VFX.
+5. Use detailed Indian traditional costumes, golden ornaments, crowns and mythological accessories.
+6. Use realistic 3D materials, beautiful textures, detailed character models and cinematic depth.
+7. Use dramatic volumetric lighting, glowing divine energy, atmospheric fog, particles and rich cinematic colors.
+8. Every scene must have a strong visual composition and a clear main subject.
+9. Use cinematic camera perspectives such as close-up, low angle, wide shot, aerial view and dynamic perspective.
+10. Keep characters visually consistent throughout the entire story.
+11. When a character appears again, preserve the same face shape, skin tone, hairstyle, costume, crown and ornaments.
+12. Describe recurring characters with the same visual identity in every relevant image prompt.
+13. Match every image to its exact narration. Do not invent unrelated events.
+14. Show emotional expressions, body actions and environmental movement.
+15. Use vertical 9:16 composition.
+16. No text, subtitles, captions, logos or watermarks.
+
+STORYBOARD RULES:
+
+- Divide the complete narration into visually meaningful scenes.
+- Keep the original story order.
+- Give every scene a unique visual moment.
+- Avoid repeating the same camera angle and composition.
+- Make every image prompt detailed and independently understandable.
+- Include character appearance, action, environment, lighting and camera framing.
+- Do not shorten the story or skip important narration.
+
+Return ONLY valid JSON in this exact structure:
 
 {
   "scenes": [
     {
       "scene_number": 1,
-      "narration": "Relevant script line",
-      "image_prompt": "Detailed English image generation prompt"
+      "narration": "Exact relevant narration",
+      "image_prompt": "Detailed cinematic English image prompt"
     }
   ]
 }
