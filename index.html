@@ -350,8 +350,14 @@ allImagesButton.addEventListener("click",async function(){
       });
 
       if(!response.ok){
-        throw new Error("Image failed for Scene "+scene.scene_number);
-      }
+        let errorMessage = "Image failed for Scene " + scene.scene_number;
+
+try {
+  const errorData = await response.json();
+  errorMessage = errorData.error || errorData.message || errorMessage;
+} catch (e) {}
+
+throw new Error(errorMessage);
 
       const blob=await response.blob();
       const url=URL.createObjectURL(blob);
