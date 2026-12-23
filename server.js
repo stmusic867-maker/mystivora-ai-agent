@@ -300,6 +300,7 @@ app.post("/generate-voice", async (req, res) => {
 });
 
 // Generate AI Image
+
 app.post("/generate-image", async (req, res) => {
   try {
     const { prompt } = req.body || {};
@@ -315,11 +316,23 @@ app.post("/generate-image", async (req, res) => {
       encodeURIComponent(prompt.trim()) +
       "?width=432&height=768";
 
-    const response = await fetch(imageUrl);
+    console.log("Image Generation Started");
+
+    const response = await fetch(imageUrl, {
+      signal: AbortSignal.timeout(120000)
+    });
 
     if (!response.ok) {
+      const errorText = await response.text();
+
+      console.error("Pollinations Image Error:", {
+        status: response.status,
+        message: errorText.slice(0, 500)
+      });
+
       return res.status(response.status).json({
-        error: "AI image generation failed. Please try again later."
+        error: "Pollinations failed with status " +
+          response.status
       });
     }
 
@@ -327,6 +340,11 @@ app.post("/generate-image", async (req, res) => {
       response.headers.get("content-type") || "";
 
     if (!contentType.startsWith("image/")) {
+      console.error(
+        "Invalid image response:",
+        contentType
+      );
+
       return res.status(500).json({
         error: "Invalid image response."
       });
@@ -334,6 +352,11 @@ app.post("/generate-image", async (req, res) => {
 
     const imageBuffer = Buffer.from(
       await response.arrayBuffer()
+    );
+
+    console.log(
+      "Image Generated Successfully:",
+      imageBuffer.length
     );
 
     res.setHeader("Content-Type", contentType);
@@ -345,7 +368,7 @@ app.post("/generate-image", async (req, res) => {
     console.error("Image Generation Error:", error);
 
     return res.status(500).json({
-      error: "Image generation failed."
+      error: error.message || "Image generation failed."
     });
   }
 });
