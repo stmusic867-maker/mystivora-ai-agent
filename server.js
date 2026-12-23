@@ -322,7 +322,7 @@ app.post("/generate-voice", async (req, res) => {
 
 app.post("/generate-image", async (req, res) => {
   try {
-    const { prompt } = req.body || {};
+    const { prompt, seed } = req.body || {};
 
     if (!prompt || !prompt.trim()) {
       return res.status(400).json({
@@ -331,9 +331,10 @@ app.post("/generate-image", async (req, res) => {
     }
 
     const imageUrl =
-      "https://image.pollinations.ai/prompt/" +
-      encodeURIComponent(prompt.trim()) +
-      "?width=432&height=768";
+  "https://image.pollinations.ai/prompt/" +
+  encodeURIComponent(prompt.trim()) +
+  "?width=432&height=768&seed=" +
+  encodeURIComponent(String(seed ?? 12345));
 
     console.log("Image Generation Started");
 
