@@ -355,6 +355,7 @@ app.post("/generate-image", async (req, res) => {
           response.status,
         details: errorText.slice(0, 1000)
       });
+    }
 
     const contentType =
       response.headers.get("content-type") || "";
