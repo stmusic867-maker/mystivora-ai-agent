@@ -350,11 +350,11 @@ app.post("/generate-image", async (req, res) => {
         message: errorText.slice(0, 500)
       });
 
-      return res.status(response.status).json({
+             return res.status(response.status).json({
         error: "Pollinations failed with status " +
-          response.status
+          response.status,
+        details: errorText.slice(0, 1000)
       });
-    }
 
     const contentType =
       response.headers.get("content-type") || "";
