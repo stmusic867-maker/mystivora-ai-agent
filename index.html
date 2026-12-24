@@ -401,9 +401,10 @@ allImagesButton.addEventListener("click", async function () {
           if (!response.ok) {
             const errorData = await response.json();
             throw new Error(
-              errorData.error || "Image generation failed"
-            );
-          }
+  (errorData.error || "Image generation failed") +
+  " | Details: " +
+  (errorData.details || "No details received")
+);
 
           blob = await response.blob();
 
